@@ -1,0 +1,120 @@
+# CMakeLists.txt for Portal Birthday Card Animation
+# Modern C++17 OpenGL Application
+# Author: Senior C++/OpenGL Developer
+
+cmake_minimum_required(VERSION 3.12)
+project(PortalBirthdayCard VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Compiler-specific options
+if(MSVC)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /Od /Zi")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /DNDEBUG")
+else()
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
+endif()
+
+# Find required packages
+find_package(PkgConfig REQUIRED)
+
+# Find OpenGL
+find_package(OpenGL REQUIRED)
+
+# Find GLFW
+find_package(glfw3 REQUIRED)
+if(NOT glfw3_FOUND)
+    message(FATAL_ERROR "GLFW3 not found. Please install GLFW3 development libraries.")
+endif()
+
+# Find GLEW
+find_package(GLEW REQUIRED)
+if(NOT GLEW_FOUND)
+    message(FATAL_ERROR "GLEW not found. Please install GLEW development libraries.")
+endif()
+
+# Find GLM (header-only)
+find_package(glm REQUIRED)
+if(NOT glm_FOUND)
+    message(FATAL_ERROR "GLM not found. Please install GLM development libraries.")
+endif()
+
+# Create executable
+add_executable(${PROJECT_NAME} 
+    portal_birthday_card.cpp
+)
+
+# Include directories
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${OPENGL_INCLUDE_DIRS}
+    ${GLEW_INCLUDE_DIRS}
+)
+
+# Link libraries
+target_link_libraries(${PROJECT_NAME}
+    ${OPENGL_LIBRARIES}
+    ${GLEW_LIBRARIES}
+    glfw
+    glm::glm
+)
+
+# Platform-specific linking
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} opengl32)
+elseif(APPLE)
+    find_library(COCOA_LIBRARY Cocoa)
+    find_library(IOKIT_LIBRARY IOKit)
+    find_library(COREVIDEO_LIBRARY CoreVideo)
+    target_link_libraries(${PROJECT_NAME} 
+        ${COCOA_LIBRARY} 
+        ${IOKIT_LIBRARY} 
+        ${COREVIDEO_LIBRARY}
+    )
+elseif(UNIX)
+    target_link_libraries(${PROJECT_NAME} X11 pthread dl)
+endif()
+
+# Set output directory
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
+
+# Installation rules
+install(TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION bin
+)
+
+# Custom target for running the application
+add_custom_target(run
+    COMMAND ${CMAKE_BINARY_DIR}/bin/${PROJECT_NAME}
+    DEPENDS ${PROJECT_NAME}
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+    COMMENT "Running Portal Birthday Card Animation"
+)
+
+# Print build information
+message(STATUS "")
+message(STATUS "Portal Birthday Card Animation - Build Configuration")
+message(STATUS "=====================================")
+message(STATUS "Version: ${PROJECT_VERSION}")
+message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "OpenGL: ${OPENGL_VERSION_STRING}")
+message(STATUS "GLFW: Found")
+message(STATUS "GLEW: Found")
+message(STATUS "GLM: Found")
+message(STATUS "Output Directory: ${CMAKE_BINARY_DIR}/bin")
+message(STATUS "")
+message(STATUS "Build Commands:")
+message(STATUS "  mkdir build && cd build")
+message(STATUS "  cmake ..")
+message(STATUS "  make")
+message(STATUS "  make run")
+message(STATUS "")
